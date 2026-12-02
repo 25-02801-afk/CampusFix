@@ -1,17 +1,20 @@
 # CampusFix - Smart Campus Maintenance & Issue Reporting System
 
 ### Project Description
-CampusFix: Smart Campus Maintenance & Issue Reporting System is a Java-based application designed to simplify the reporting and management of campus maintenance concerns. The system allows students and staff to submit issues by providing the location, category, and description of the problem. Each report receives a unique Report ID for easy tracking. Administrators can view, update, search, and manage reports through a dashboard while monitoring their status as Pending, In Progress, or Resolved. By providing an organized reporting process, CampusFix helps improve communication and ensures campus issues are monitored and addressed efficiently.
+CampusFix is a Java-based desktop application designed to simplify the reporting and management of campus maintenance concerns. Students and staff can submit issue reports by providing their name, building and room location, issue category, and description, with an optional photo attachment. Each report receives a unique Report ID that can be used to track its status.
 
+Administrators can review, search, filter, update, and delete reports through a graphical dashboard. The system also provides live summaries and charts based on the reports currently stored in memory. CampusFix features a dark blue glassmorphism interface with a clear background wallpaper, semi-transparent foreground panels, rounded report cards, and customizable panel opacity.
+
+***The project aims to improve communication between campus reporters and administrators through an organized maintenance reporting process.***
 ---
 
 ### Object-Oriented Programming (OOP) Concepts Applied
-
+The code excerpts below are taken from the current graphical version of Main.java and formatted for readability.
 ### Encapsulation
 
 **Where:** User and Report Classes
 
-**Encapsulation** is demonstrated by using private variables and accessing them through public getter and setter methods.
+**Encapsulation** To protects object attributes by declaring them private. Getter methods provide access to values, while setStatus() validates a new status before assigning it.
 
 ```java
 static class Report {
