@@ -51,31 +51,29 @@ The `Report` class protects its data by declaring fields as private.
 
 **Where:** Reporter and Admin Classes
 
-**Inheritance** is demonstrated by allowing the `Reporter` and `Admin` classes to inherit common attributes and methods from the `User` class.
+**Inheritance** Both classes extend User, inheriting its name attribute through the parent constructor and implementing role-specific behavior.
 
 ```java
-static class Reporter extends User {
-
-    public Reporter(String displayName) {
-        super(displayName);
+class Reporter extends User {
+    Reporter(String name) {
+        super(name);
     }
-
-    @Override
-    public void openMenu() {
-        reporterMenu();
+    boolean admin() { return false; }
+    String[] menu() {
+        return new String[]{"Dashboard", "New report", "Track report"};
     }
+    void openMenu() { showPage("Dashboard"); }
 }
 
-static class Admin extends User {
-
-    public Admin(String displayName) {
-        super(displayName);
+class Admin extends User {
+    Admin() {
+        super("Administrator");
     }
-
-    @Override
-    public void openMenu() {
-        adminMenu();
+    boolean admin() { return true; }
+    String[] menu() {
+        return new String[]{"Dashboard", "Reports", "Search report", "Analytics"};
     }
+    void openMenu() { showPage("Dashboard"); }
 }
 ```
 
@@ -87,20 +85,20 @@ Both `Reporter` and `Admin` inherit functionalities from the `User` class.
 
 **Where:** User Abstract Class
 
-**Abstraction** is demonstrated through the use of the abstract `User` class.
+**Abstraction** The abstract class defines the common structure and required behavior of system users without specifying how each role implements that behavior.
 
 ```java
-static abstract class User {
+abstract class User {
+    private final String name;
 
-    private String displayName;
-
-    public User(String displayName) {
-        this.displayName = displayName;
+    User(String name) {
+        this.name = name;
     }
 
-    public abstract void showWelcome();
-
-    public abstract void openMenu();
+    String name() { return name; }
+    abstract boolean admin();
+    abstract String[] menu();
+    abstract void openMenu();
 }
 ```
 
@@ -110,93 +108,65 @@ The `User` class serves as a blueprint for all user types in the system.
 
 ### Polymorphism
 
-**Where:** Reporter and Admin Classes
+**Where:** login(User u) and the role-specific methods
 
-**Polymorphism** is demonstrated through method overriding and parent class references.
+**Polymorphism** The application accepts either a Reporter or an Admin through the same User parameter. At runtime, the role determines which menu and dashboard are displayed through overridden methods such as admin() and menu().
 ```java
-@Override
-public void showWelcome() {
-    System.out.println("\nWelcome, " + getDisplayName() + "!");
-    System.out.println("You can submit an issue or check its status.");
-}
+login(User u) and the role-specific methods
 
-@Override
-public void showWelcome() {
-    System.out.println("\nWelcome, " + getDisplayName() + "!");
-    System.out.println("You have access to the Admin Dashboard.");
+void login(User u) {
+    user = u;
+    filter = "All reports";
+    query = "";
+    categoryFilter = "All categories";
+    u.openMenu();
 }
 ```
-
-```java
-User reporterUser = new Reporter("Campus Reporter");
-reporterUser.showWelcome();
-
-User loggedInUser = adminUser;
-loggedInUser.showWelcome();
-```
-
-The same `User` reference can represent different object types.
-
 ---
 
 # Program Structure
 
-The CampusFix System follows an Object-Oriented Programming (OOP) architecture composed of five main classes that work together to manage campus issue reporting and maintenance monitoring.
+The CampusFix System follows an Object-Oriented Programming (OOP) architecture composed of five main classes. It also uses supporting Java Swing components for the graphical user interface. All classes are contained in Main.java.
 
 ---
 
 ### Main Class
 
-The `Main` class serves as the entry point of the application. It controls program execution, menu navigation, user interaction, and report management operations.
-
+The Main class serves as the entry point of the application. It initializes the graphical interface and controls navigation, authentication, report management, and analytics.
 ```java
-public class Main {
-
-    private static final Scanner input = new Scanner(System.in);
-
-    private static final ArrayList<Report> reports =
-            new ArrayList<>();
-
-    public static void main(String[] args) {
-
-        int choice;
-
-        do {
-
-            System.out.println("\nMAIN MENU");
-            System.out.println("1. Reporter");
-            System.out.println("2. Admin");
-            System.out.println("3. Exit");
-
-            choice = readInt("Choose your role: ");
-
-        } while (choice != 3);
+public static void main(String[] args) {
+    if (Arrays.asList(args).contains("--self-test")) {
+        selfTest();
+        return;
     }
+    SwingUtilities.invokeLater(() -> {
+        Main a = new Main();
+        a.demo = Arrays.asList(args).contains("--demo");
+        if (a.demo) a.seed();
+        a.start(args);
+    });
 }
 ```
+SwingUtilities.invokeLater() starts the interface on Swing's event dispatch thread. The optional demo argument loads fictional records for presentation.
 
 ---
 
 ### User Class (Abstract Class)
 
-The `User` class acts as the parent class for all user types in the system. It contains shared attributes and abstract methods that are inherited and implemented by child classes.
+The User class acts as the parent class of all user types. It defines shared user information and abstract methods for role-specific behavior.
 
 ```java
-static abstract class User {
+abstract class User {
+    private final String name;
 
-    private String displayName;
-
-    public User(String displayName) {
-        this.displayName = displayName;
+    User(String name) {
+        this.name = name;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
-
-    public abstract void showWelcome();
-
-    public abstract void openMenu();
+    String name() { return name; }
+    abstract boolean admin();
+    abstract String[] menu();
+    abstract void openMenu();
 }
 ```
 
@@ -204,25 +174,18 @@ static abstract class User {
 
 ### Reporter Class
 
-The `Reporter` class extends the `User` class and represents users who submit issue reports and check report statuses.
+The Reporter class extends User and provides access to the reporter dashboard, issue submission, and report tracking.
 
 ```java
-static class Reporter extends User {
-
-    public Reporter(String displayName) {
-        super(displayName);
+class Reporter extends User {
+    Reporter(String name) {
+        super(name);
     }
-
-    @Override
-    public void showWelcome() {
-        System.out.println("\nWelcome, "
-                + getDisplayName() + "!");
+    boolean admin() { return false; }
+    String[] menu() {
+        return new String[]{"Dashboard", "New report", "Track report"};
     }
-
-    @Override
-    public void openMenu() {
-        reporterMenu();
-    }
+    void openMenu() { showPage("Dashboard"); }
 }
 ```
 
@@ -230,25 +193,18 @@ static class Reporter extends User {
 
 ### Admin Class
 
-The `Admin` class extends the `User` class and provides administrative functionalities for managing issue reports.
+The Admin class extends User and provides access to the administrative dashboard, report management, search, and analytics.
 
 ```java
-static class Admin extends User {
-
-    public Admin(String displayName) {
-        super(displayName);
+class Admin extends User {
+    Admin() {
+        super("Administrator");
     }
-
-    @Override
-    public void showWelcome() {
-        System.out.println("\nWelcome, "
-                + getDisplayName() + "!");
+    boolean admin() { return true; }
+    String[] menu() {
+        return new String[]{"Dashboard", "Reports", "Search report", "Analytics"};
     }
-
-    @Override
-    public void openMenu() {
-        adminMenu();
-    }
+    void openMenu() { showPage("Dashboard"); }
 }
 ```
 
@@ -256,33 +212,42 @@ static class Admin extends User {
 
 ### Report Class
 
-The `Report` class represents an individual issue report submitted by users. It stores report information including the report ID, reporter name, location, category, description, and status.
+The Report class represents an individual issue report and stores its identification number, reporter, building and room location, category, description, date, status, and optional photo.
 
 ```java
 static class Report {
+    private final int id;
+    private final String reporter, location, category, description;
+    private final LocalDateTime created;
+    private String status = STATUSES[0];
+    private File photo;
 
-    private int id;
-    private String reporter;
-    private String location;
-    private String category;
-    private String description;
-    private String status;
-
-    public Report(int id,
-                  String reporter,
-                  String location,
-                  String category,
-                  String description) {
-
+    Report(int id, String reporter, String location,
+           String category, String description, LocalDateTime created) {
         this.id = id;
         this.reporter = reporter;
         this.location = location;
         this.category = category;
         this.description = description;
-        this.status = REPORT_STATUSES[0];
+        this.created = created;
+    }
+
+    int getId() { return id; }
+    String getStatus() { return status; }
+
+    void setStatus(String value) {
+        for (String s : STATUSES) {
+            if (s.equals(value)) {
+                status = s;
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Invalid status");
     }
 }
 ```
+The report ID is an integer internally and displayed in a readable format such as CF-0001. Photo evidence is stored as a reference to a local file.
+
 ---
 
 ### How to Run the Program
@@ -291,73 +256,78 @@ static class Report {
 
 Before running the CampusFix System, make sure you have the following:
 
-- Internet connection
-- A web browser
-- An online Java compiler or Java IDE
-- Java Development Kit (JDK) if running locally
+- Java Development Kit (JDK) 17 or later.
+- A graphical desktop environment (Windows, macOS, or Linux with a desktop session).
+- VS Code with the Extension Pack for Java recommended for editing, or another Java IDE.
+- No external libraries, database, web browser, or internet connection required to run the application after Java is installed.
 
 ### Step-by-Step Procedure
 
-### Step 1: Open a Java Compiler
+### Step 1: Download or clone the project and extract it if necessary.
 
-Open your preferred Java compiler or Integrated Development Environment (IDE), such as OnlineGDB, Replit, Eclipse, NetBeans, or IntelliJ IDEA.
+Download the file with ready code 
 
 ### Step 2: Create a Java File
 
-Create a new Java file and name it:
+Open VS Code and select File > Open Folder. Choose the folder containing Main.java.
 
 ```text
 Main.java
 ```
 
-### Step 3: Copy the Source Code
+### Step 3: Create a exactly file name
 
-Copy the complete CampusFix source code from the repository.
+Ensure the source filename is exactly Main.java, not Main (1).java.
 
-### Step 4: Paste the Source Code
+### Step 4: Open Terminal > New Terminal and verify the Java installation:
 
-Paste the copied source code into the Java editor.
+Paste the copied that to test
+java -version
+javac -version
 
-### Step 5: Save the File
+### Step 5: Compile the source file:
 
-Save the Java file before compiling and running the program.
+javac -encoding UTF-8 Main.java
 
 ### Step 6: Compile and Run
 
-Click the **Run** button or execute the program using your IDE's run function.
+java Main
 
-### Step 7: Access the Main Menu
+### Step 7: Select a role on the graphical welcome screen.
 
-Once the program starts successfully, the Main Menu will be displayed.
-
-```text
-1. Reporter
-2. Admin
-3. Exit
-```
+To start with 12 fictional reports for a classroom presentation:
+java Main --demo
 
 ### Step 8: Select Your Role
 
 Choose whether to access the system as a Reporter or an Administrator.
 
+```text
+Select role to login
+1. Reporter
+2. Admin
+```
+
 ### Step 9: Use the Available Features
 
 Reporter users can:
 
-- Submit issue reports
+- Submit an issue reports
 - Check report status
+- new report (report name), (Issue category), (Building and room Location), (Issue description), and (optional picture)
+- track report
 
 Administrator users can:
 
-- View all reports
+- Dashboard 
 - Search reports by ID
 - Update report status
-- Delete reports
-- View report summaries
+- search report
+- Analytics
 
 ### Step 10: Exit the Program
 
-Select the Exit option from the Main Menu to terminate the application.
+Select the Logout option from the Main Menu to exit.
 
 ---
 # Sample Output
@@ -398,7 +368,7 @@ Enter your choice:
 ```text
 ========== SUBMIT ISSUE REPORT ==========
 
-Reporter name: Shane
+Reporter name: Trixie
 Campus location: ICT Building
 
 Available Issue Categories:
@@ -408,13 +378,13 @@ Available Issue Categories:
 3. Cleanliness
 4. Other
 
-Choose issue category: 1
+Choose issue category: Electrical
 
-Issue description: Broken classroom light
+Issue description: Wrapped wire
 
 Report submitted successfully!
 
-Your Report ID is: 1
+Your Report ID is: #CF0001
 Status: Pending
 
 Please save your Report ID.
@@ -455,31 +425,45 @@ Login successful!
 ```text
 ========== ADMIN DASHBOARD ==========
 
-1. View All Reports
-2. Search Report by ID
-3. Update Report Status
-4. Delete a Report
-5. View Report Summary
-6. Logout
+Dashboard
+Report
+search report
+Analytics
+Logout
 
-Enter your choice:
+Enter your choice: Dashboard
 ```
+
+<img width="1828" height="920" alt="image" src="https://github.com/user-attachments/assets/c6869ee4-29da-446b-a6a6-143f0ec68e34" />
+
 
 ---
 
-## View Report Summary
+## 
 
 ```text
 ========== REPORT SUMMARY ==========
-
-Total reports: 5
-Pending: 2
-In Progress: 1
-Resolved: 2
 ```
+<img width="1817" height="902" alt="image" src="https://github.com/user-attachments/assets/57b3c8c4-4d9f-4bd9-bf1d-fd93c4cbbb63" />
 
 ---
 
+========== ANALYTICS ==========
+
+<img width="1806" height="951" alt="image" src="https://github.com/user-attachments/assets/ba622d2b-b6ce-4a6c-a662-22f2087e9cb6" />
+
+---
+
+### Scope and Limitations
+
+- Reports are stored in an ArrayList in memory. Closing the application clears the records, and IDs restart on a fresh launch.
+- Reporter access is name-based; tracking is by report ID, not a verified personal account.
+- The application is standalone and local; reports are not synchronized across devices.
+- Attached photos are referenced by their local file path and may become unavailable if moved or deleted.
+- Wallpaper, opacity, and dashboard notes are not persisted between application runs.
+- Administrator authentication is demonstration-level; the application is not intended for production use with sensitive information.
+
+--- 
 
 ### Author and Acknowledgement
 
@@ -500,10 +484,10 @@ We are also grateful to our team members for their hard work, cooperation, and d
 
 The following improvements may be considered for future versions:
 
-- Develop a graphical user interface (GUI).
-- Integrate a database for permanent report storage.
-- Add email or SMS notifications for report updates.
-- Provide more advanced report filtering and searching.
-- Add administrator account management.
-- Allow users to view their previous submitted reports.
-- Improve the overall design and usability of the system.
+- Integrate a database for permanent report storage and persistent report IDs.
+- Implement secure reporter and administrator account management with proper authorization and password hashing.
+- Enable users to view their own previously submitted reports through authenticated accounts.
+- Add email or SMS notifications for report status changes.
+- Support centralized access across multiple campus devices.
+- Add persistent image storage, appearance preferences, and dashboard notes.
+- Introduce maintenance assignment, priority levels, and audit history.
